@@ -1,0 +1,83 @@
+# ============================================================
+# Visual Studio build artifacts
+# ============================================================
+
+## Build output directories
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+
+## Compiled binaries (but NOT the pre-compiled Library/ dependencies)
+*.exe
+*.dll
+*.lib
+!Library/*.lib
+*.pdb
+*.ilk
+*.exp
+*.obj
+
+## Intermediate build files
+*.pch
+*.idb
+*.ipdb
+*.pgc
+*.pgd
+*.rsp
+*.tlog
+
+# ============================================================
+# Visual Studio IDE files
+# ============================================================
+
+## IDE state (should not be committed — machine-specific)
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## IntelliSense databases
+*.ncb
+*.sdf
+*.opensdf
+ipch/
+
+## VS Code (if used alongside VS)
+.vscode/
+
+# ============================================================
+# Project-specific
+# ============================================================
+
+## Player data — generated at runtime, differs per machine
+rankings.txt
+
+## MSBuild intermediate output subfolder (mirrors Debug/ and x64/ but nested)
+20241217_CP11_02/
+
+## Claude Code memory directory
+.claude/
+
+## Windows thumbnail cache
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+## Temporary files
+*.tmp
+*.temp
+~$*
+
+# ============================================================
+# OS-generated files
+# ============================================================
+.DS_Store           # macOS (if ever opened there)
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
