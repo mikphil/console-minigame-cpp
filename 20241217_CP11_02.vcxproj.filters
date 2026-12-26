@@ -2,143 +2,101 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="Core">
-      <UniqueIdentifier>{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}</UniqueIdentifier>
+      <UniqueIdentifier>{45cb230d-577e-47be-a7b9-c0f79b66132c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Systems">
-      <UniqueIdentifier>{B2C3D4E5-F6A7-8901-BCDE-F12345678901}</UniqueIdentifier>
+    <Filter Include="Scenes">
+      <UniqueIdentifier>{87d16896-35d7-45f5-8f49-979eb42d3c43}</UniqueIdentifier>
     </Filter>
     <Filter Include="Mini-games">
-      <UniqueIdentifier>{C3D4E5F6-A7B8-9012-CDEF-123456789012}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="UI">
-      <UniqueIdentifier>{D4E5F6A7-B8C9-0123-DEF0-234567890123}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Shared">
-      <UniqueIdentifier>{E5F6A7B8-C9D0-1234-EF01-345678901234}</UniqueIdentifier>
+      <UniqueIdentifier>{ed336075-f827-47e0-9559-48582ea3d9dc}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="main.cpp">
+    <ClCompile Include="src\app.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="title.cpp">
+    <ClCompile Include="src\arrows_scene.cpp">
+      <Filter>Mini-games</Filter>
+    </ClCompile>
+    <ClCompile Include="src\art.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="game.cpp">
+    <ClCompile Include="src\canvas.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="result.cpp">
+    <ClCompile Include="src\console.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="transitions.cpp">
+    <ClCompile Include="src\crab_scene.cpp">
+      <Filter>Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gaze_scene.cpp">
+      <Filter>Mini-games</Filter>
+    </ClCompile>
+    <ClCompile Include="src\input.cpp">
       <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="Player.cpp">
-      <Filter>Systems</Filter>
+    <ClCompile Include="src\main.cpp">
+      <Filter>Core</Filter>
     </ClCompile>
-    <ClCompile Include="enemy.cpp">
-      <Filter>Systems</Filter>
-    </ClCompile>
-    <ClCompile Include="bullet.cpp">
-      <Filter>Systems</Filter>
-    </ClCompile>
-    <ClCompile Include="field.cpp">
-      <Filter>Systems</Filter>
-    </ClCompile>
-    <ClCompile Include="collision.cpp">
-      <Filter>Systems</Filter>
-    </ClCompile>
-    <ClCompile Include="key.cpp">
-      <Filter>Systems</Filter>
-    </ClCompile>
-    <ClCompile Include="arrows.cpp">
+    <ClCompile Include="src\memory_scene.cpp">
       <Filter>Mini-games</Filter>
     </ClCompile>
-    <ClCompile Include="stopsing.cpp">
+    <ClCompile Include="src\minigame.cpp">
       <Filter>Mini-games</Filter>
     </ClCompile>
-    <ClCompile Include="gaze.cpp">
+    <ClCompile Include="src\name_entry_scene.cpp">
+      <Filter>Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rankings_scene.cpp">
+      <Filter>Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\rankings_store.cpp">
+      <Filter>Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\result_scene.cpp">
+      <Filter>Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\stopsign_scene.cpp">
       <Filter>Mini-games</Filter>
     </ClCompile>
-    <ClCompile Include="kioku.cpp">
+    <ClCompile Include="src\title_scene.cpp">
+      <Filter>Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="src\typing_scene.cpp">
       <Filter>Mini-games</Filter>
-    </ClCompile>
-    <ClCompile Include="typing.cpp">
-      <Filter>Mini-games</Filter>
-    </ClCompile>
-    <ClCompile Include="Input.cpp">
-      <Filter>UI</Filter>
-    </ClCompile>
-    <ClCompile Include="rankings.cpp">
-      <Filter>UI</Filter>
-    </ClCompile>
-    <ClCompile Include="console_buffer.cpp">
-      <Filter>Shared</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="common.h">
+    <ClInclude Include="src\app.h">
       <Filter>Core</Filter>
     </ClInclude>
-    <ClInclude Include="title.h">
+    <ClInclude Include="src\art.h">
       <Filter>Core</Filter>
     </ClInclude>
-    <ClInclude Include="game.h">
+    <ClInclude Include="src\canvas.h">
       <Filter>Core</Filter>
     </ClInclude>
-    <ClInclude Include="result.h">
+    <ClInclude Include="src\console.h">
       <Filter>Core</Filter>
     </ClInclude>
-    <ClInclude Include="transitions.h">
+    <ClInclude Include="src\direction.h">
+      <Filter>Mini-games</Filter>
+    </ClInclude>
+    <ClInclude Include="src\input.h">
       <Filter>Core</Filter>
     </ClInclude>
-    <ClInclude Include="Player.h">
-      <Filter>Systems</Filter>
-    </ClInclude>
-    <ClInclude Include="enemy.h">
-      <Filter>Systems</Filter>
-    </ClInclude>
-    <ClInclude Include="bullet.h">
-      <Filter>Systems</Filter>
-    </ClInclude>
-    <ClInclude Include="field.h">
-      <Filter>Systems</Filter>
-    </ClInclude>
-    <ClInclude Include="collision.h">
-      <Filter>Systems</Filter>
-    </ClInclude>
-    <ClInclude Include="key.h">
-      <Filter>Systems</Filter>
-    </ClInclude>
-    <ClInclude Include="conioex.h">
-      <Filter>Systems</Filter>
-    </ClInclude>
-    <ClInclude Include="arrows.h">
+    <ClInclude Include="src\minigame.h">
       <Filter>Mini-games</Filter>
     </ClInclude>
-    <ClInclude Include="stopsign.h">
-      <Filter>Mini-games</Filter>
+    <ClInclude Include="src\rankings_store.h">
+      <Filter>Scenes</Filter>
     </ClInclude>
-    <ClInclude Include="gaze.h">
-      <Filter>Mini-games</Filter>
+    <ClInclude Include="src\scene.h">
+      <Filter>Core</Filter>
     </ClInclude>
-    <ClInclude Include="kioku.h">
-      <Filter>Mini-games</Filter>
-    </ClInclude>
-    <ClInclude Include="typing.h">
-      <Filter>Mini-games</Filter>
-    </ClInclude>
-    <ClInclude Include="Input.h">
-      <Filter>UI</Filter>
-    </ClInclude>
-    <ClInclude Include="rankings.h">
-      <Filter>UI</Filter>
-    </ClInclude>
-    <ClInclude Include="console_buffer.h">
-      <Filter>Shared</Filter>
-    </ClInclude>
-    <ClInclude Include="constants.h">
-      <Filter>Shared</Filter>
+    <ClInclude Include="src\scenes.h">
+      <Filter>Scenes</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

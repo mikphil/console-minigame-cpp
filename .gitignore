@@ -11,11 +11,10 @@ x86/
 [Aa][Rr][Mm]/
 [Aa][Rr][Mm]64/
 
-## Compiled binaries (but NOT the pre-compiled Library/ dependencies)
+## Compiled binaries
 *.exe
 *.dll
 *.lib
-!Library/*.lib
 *.pdb
 *.ilk
 *.exp

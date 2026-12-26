@@ -1,183 +1,61 @@
 # Gameplay Guide — ROBOTS HAVE RIGHTS TOO!
 
----
-
-## Full Game Flow
-
 ```
-Title Screen
-├── Start          → Main Game → Mini-games → Input → Rankings → Title
-├── Rankings       → View high scores → Title
-└── Exit           → Quit
+Title ─ Start ─► Crab ─► Arrows ─► Stop Sign ─► Gaze ─► Shape Memory ─► Typing
+  ▲                                                                       │
+  └──────────── Rankings ◄─ Name entry ◄─ Result and grade ◄──────────────┘
 ```
 
----
+`Esc` returns to the title screen (the run is abandoned); on the title screen it
+quits. `Enter` skips a countdown.
 
-## Title Screen
-
-Navigate with `↑` / `↓`. Confirm with `Enter`.
-
-The title screen features an animated ASCII robot and a scrolling background. The three menu options cycle highlight colors to indicate selection.
-
----
-
-## Main Game — Crab vs. Water Drops
-
-**Duration:** 20 seconds (auto-advances) or press `Enter` to end early and advance to the result screen.
-
-**Objective:** Survive the falling water drops. Colliding with a drop scores +10 points.
-
-**Player controls:**
+## Main game — Crab vs. Water Drops (20 seconds)
 
 | Key | Action |
 |---|---|
-| `A` | Move left |
-| `D` | Move right |
+| `A` / `D` | Move left / right |
 | `↑` | Jump |
-| `↓` | Shoot |
-| `Enter` | End game and go to Result screen |
+| `↓` | Shoot upwards |
+| `Enter` | End the round early and go on to the mini-games |
 
-**Physics details:**
-- Gravity pulls the player down constantly
-- Jump has an ascent phase and a fall phase (velocity sign change at apex)
-- Horizontal deceleration applies when no movement key is held
-- Player is bounded by the field edges
+Catching a drop or shooting it gives +10.
 
-**Enemies:**
-- Water drops fall from the top of the screen
-- On collision with the player, a splash animation plays and +10 points are added
-- Drops that reach the floor are removed
+## 1. Arrows (20 seconds)
 
-**Score:**
-- +10 per water drop collision
-- Committed to the global score when the scene exits (`FinalizeGame`)
+Press the five arrows from left to right with the arrow keys, skipping the red
+ones. Correct arrow: +10. Wrong arrow: −10 and a new sequence.
 
----
+## 2. Stop Sign (10 seconds)
 
-## Mini-Games
+Hold `Space` while the sign says **GO** and release it on **STOP**. You have
+0.5 s to react to GO and 0.35 s to react to STOP; being late ends the round.
+10 points per second survived, 100 for the whole round.
 
-All five mini-games run in sequence automatically after the main game. You cannot skip them or change their order.
+## 3. Robot Gaze (30 seconds)
 
----
+Press the arrow key for the direction the robot is looking in. +10 / −10.
 
-### Mini-Game 1 — Arrow Simon Says
+## 4. Shape Memory (10 seconds)
 
-**Duration:** 20 seconds  
-**Controls:** `↑` `↓` `←` `→`
+Five shapes are shown for 3 seconds. Enter them in the same order: `←` `→` to
+choose, `Enter` to confirm. +10 per shape; solving it adds 10 points per second
+left. A mistake ends the round.
 
-Arrows are displayed on screen. Press the matching arrow key before the timer runs out. Red arrows score more; the game tracks correct and incorrect inputs.
+## 5. Typing (no time limit)
 
-**Scoring:** +10 per correct input, -10 per wrong input.
+Type the text exactly as shown, including capital letters. Each letter gives 5
+to 10 points depending on speed, plus a bonus of 5000 / total seconds.
 
----
+A score never drops below zero within a mini-game.
 
-### Mini-Game 2 — Stop Sign Reaction
+## Grades
 
-**Duration:** ~10 seconds  
-**Controls:** `Space`
+| S | A | B | C | D |
+|---|---|---|---|---|
+| ≥ 2000 | ≥ 1500 | ≥ 1000 | ≥ 500 | < 500 |
 
-A stop sign alternates between **GO** and **STOP** signals.
+## Name entry and rankings
 
-- During **GO**: hold `Space` — releasing it during GO costs points
-- During **STOP**: release `Space` — pressing it during STOP costs points
-
-A grace period (`STOP_GRACE_PERIOD = 0.35s`) allows for the natural delay in releasing the key after a STOP signal.
-
----
-
-### Mini-Game 3 — Robot Gaze Match
-
-**Duration:** 30 seconds  
-**Controls:** `↑` `↓` `←` `→`
-
-A robot character displays a gaze direction with its eyes. Press the arrow key matching the direction the robot is looking.
-
-**Scoring:** +10 correct, -10 wrong.
-
----
-
-### Mini-Game 4 — Shape Memory (図形記憶)
-
-**Duration:** 10 seconds  
-**Controls:** `←` `→` to select, `Enter` to confirm
-
-A sequence of 5 shapes is shown for 3 seconds:
-
-| Symbol | Shape |
-|---|---|
-| ■ | Square (四角) — Cyan |
-| ▲ | Triangle (三角) — Green |
-| X | Cross (バツ) — Red |
-| ● | Circle (丸) — Yellow |
-
-After the display period, reproduce the sequence from memory. Use `←` / `→` to cycle through the four shapes and `Enter` to confirm each one.
-
-**Scoring:**
-- +10 per correct shape in sequence
-- Time bonus: `remaining_seconds × 10` if the full sequence is entered correctly
-
-**Penalties:**
-- A wrong input ends the round immediately (screen shake effect)
-- Time expiring before completing the sequence = no time bonus
-
----
-
-### Mini-Game 5 — Typing Challenge
-
-**Duration:** Untimed (completes when the text is finished or auto-advances)  
-**Controls:** Keyboard
-
-A block of text is displayed. Type it character by character. 
-
-- Completed lines turn **green**
-- The current character is highlighted in **yellow**
-- Future characters are shown in **grey**
-
-**Tips:**
-- There is no backspace — accuracy matters more than speed
-- The robot animations at the bottom cycle while you type
-
----
-
-## Name Entry
-
-After all five mini-games, enter your **class code** and **nickname**:
-
-- Maximum 20 characters each
-- `Backspace` to delete
-- `Enter` to confirm each field
-- Spaces are allowed in nicknames
-
-Your score is then saved to `rankings.txt`.
-
----
-
-## Rankings
-
-Scores are loaded from `rankings.txt`, sorted from highest to lowest, and displayed with an animated scan-line effect.
-
-The top scores for each class code are shown. Press any key to return to the title screen.
-
----
-
-## Grading
-
-Your final grade is shown on the result screen after the main game (if you press `Enter` to end early) or is calculated at the end of all mini-games and stored with your ranking.
-
-| Grade | Score Required |
-|---|---|
-| S | ≥ 2,000 |
-| A | ≥ 1,500 |
-| B | ≥ 1,000 |
-| C | ≥ 500 |
-| D | < 500 |
-
----
-
-## Tips for High Score
-
-1. **Main game:** Stay aggressive — colliding with water drops is the primary scoring event
-2. **Arrow game:** React quickly; wrong inputs penalize as much as correct ones reward
-3. **Stop Sign:** The grace period is only 0.35 seconds — practice the timing
-4. **Shape Memory:** The sequence is always length 5; memorize the *positions*, not just individual shapes
-5. **Typing:** Accuracy over speed — there is no backspace recovery
+Class code and nickname are required, up to 20 columns each (a Japanese character
+counts as two). In the rankings, `↑` `↓` change the page and `Enter` returns to
+the title.

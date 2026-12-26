@@ -4,7 +4,7 @@
 
 *A Windows console mini-game collection built from scratch in C++*
 
-[![Language](https://img.shields.io/badge/C%2B%2B-11-blue?style=flat-square&logo=cplusplus&logoColor=white)](https://isocpp.org/)
+[![Language](https://img.shields.io/badge/C%2B%2B-17-blue?style=flat-square&logo=cplusplus&logoColor=white)](https://isocpp.org/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6?style=flat-square&logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 [![IDE](https://img.shields.io/badge/Visual%20Studio-2022-5C2D91?style=flat-square&logo=visualstudio&logoColor=white)](https://visualstudio.microsoft.com/)
 [![License](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)](LICENSE)
@@ -13,7 +13,7 @@
 <br/>
 
 > Play as a crab defending against falling water drops, then prove your reflexes and memory across five mini-games.  
-> All rendering, physics, and collision detection built from scratch using Win32 and the C++ Standard Library.
+> All rendering, input, and physics built from scratch using Win32 and the C++ Standard Library.
 
 <br/>
 
@@ -42,15 +42,14 @@
 
 ## 📋 Overview
 
-**ROBOTS HAVE RIGHTS TOO!** is a complete game built for a programming course project. The goal was to go beyond basic console output and implement real game-engine concepts:
+**ROBOTS HAVE RIGHTS TOO!** is a complete game built for a programming course project:
 
-- A **scene state machine** that manages 9+ distinct screens with clean `Init/Update/Draw/Finalize` lifecycle hooks
-- A **double-buffered renderer** using the Win32 `WriteConsoleOutputA` API to eliminate screen flicker entirely
-- A **physics system** with gravity, velocity, friction, AABB collision detection, and a character state machine (Idle → Walk → Jump → Fall)
-- **Five distinct mini-games**, each with its own timing system, scoring logic, and rendering approach
-- **Persistent score storage** in a tab-delimited file with sorted rankings display
-
-The project was subsequently refactored through a structured 7-phase improvement plan — fixing critical bugs, eliminating code duplication (~300 lines removed), and adding architectural improvements — with the goal of producing portfolio-quality code.
+- One main loop and a `Scene` interface shared by all ten screens
+- An off-screen canvas sent to the console in a single call per frame, so nothing flickers
+- Event-based keyboard input with held / pressed / typed states
+- A crab with gravity, jumping and shooting, simulated in fixed time steps
+- Five mini-games built on a common `MiniGame` base class
+- A persistent rankings file
 
 ---
 
@@ -58,26 +57,21 @@ The project was subsequently refactored through a structured 7-phase improvement
 
 | Technology | Usage |
 |---|---|
-| **C++11** | Core language; `constexpr`, `auto`, range-based for, `std::chrono` |
-| **Win32 API** | Console handle management, `WriteConsoleOutputA`, `CHAR_INFO`, cursor control |
-| **MSVC v143** | Compiler toolset (Visual Studio 2022) |
-| **MSBuild** | Build system via `.vcxproj` project file |
-| **C++ Standard Library** | `std::vector`, `std::string`, `std::chrono::steady_clock`, file I/O streams |
-| **conioex** | Course-provided input library: per-frame key trigger / press / release states |
+| **C++17** | Core language and standard library |
+| **Win32 Console API** | `WriteConsoleOutputW` for output, `ReadConsoleInputW` for input |
+| **MSVC v143 / MSBuild** | Compiler and build system (Visual Studio 2022) |
 
-No external game engines, graphics libraries, or package managers. Every rendering and physics system is hand-written.
+No game engines, graphics libraries, or package managers.
 
 ---
 
 ## ✨ Features
 
-- **Flicker-free rendering** — Shared `ConsoleBuffer` namespace wraps a `CHAR_INFO[80×25]` staging buffer; one `WriteConsoleOutputA` call per frame writes atomically to the console, eliminating partial-frame flicker
-- **Real physics** — Floating-point position with gravity, velocity, friction (`PLAYER_BRAKE = 0.5f` per frame), AABB collision probing, and snap-to-threshold velocity clamping
-- **Data-driven scene dispatch** — Mini-game sequence managed by a function pointer array + single index counter; adding a new game is two array entries, not a new if/else branch
-- **Five mini-games** — Arrow Simon Says, Stop Sign Reaction, Robot Gaze Match, Shape Memory, Typing Challenge; each with independent timer, scoring, and animated UI
-- **Persistent rankings** — Scores saved to `rankings.txt` (tab-delimited) with animated scan-line and fade-in display effects
-- **Grade system** — S / A / B / C / D grades calculated on the result screen (S ≥ 2000, A ≥ 1500, B ≥ 1000, C ≥ 500)
-- **Input validation** — 20-character cap on class code and nickname fields; tab-delimited format handles names with spaces correctly
+- **Flicker-free rendering** — each frame is composed off-screen and written at once
+- **Correct Japanese text on any system locale** — Unicode output with full-width character handling
+- **Non-blocking scenes** — every screen is animated and responsive, and `Esc` always works
+- **Five mini-games** — Arrows, Stop Sign, Robot Gaze, Shape Memory, Typing
+- **Grades and rankings** — S / A / B / C / D for the whole run, scores saved to `rankings.txt`
 
 ---
 
@@ -91,8 +85,6 @@ No external game engines, graphics libraries, or package managers. Every renderi
 | Visual Studio | 2022 (Community or higher) |
 | Workload | **Desktop development with C++** |
 | Toolset | MSVC v143 (included with the workload) |
-
-> ⚠️ **Path note:** If you clone this into a directory with Japanese or other multi-byte characters in the path, MSBuild may fail to locate the pre-compiled `Library/` files. Clone to a simple path like `C:\Projects\robots-have-rights\`.
 
 ### Build
 
@@ -119,242 +111,90 @@ x64\Debug\20241217_CP11_02.exe
 
 Or press `Ctrl+F5` in Visual Studio to run without the debugger (recommended — keeps the console window open).
 
-> The game expects an **80×25 console window**. Visual Studio sets this automatically. If the window is a different size, rendering will be offset.
+> The game uses an **80×25** console and resizes the classic console window itself. In Windows Terminal, make sure the window is at least that large.
+>
+> `--scene <name>` starts directly in one scene, e.g. `--scene gaze`.
 
 ---
 
 ## 🎮 Gameplay
 
-### Game Flow
-
 ```
-┌─────────────┐
-│ Title Screen │  ← Up/Down to navigate, Enter to select
-└──────┬──────┘
-       │ Start
-       ▼
-┌─────────────┐
-│  Main Game  │  ← A/D to move, ↑ to jump, ↓ to shoot (20 seconds)
-└──────┬──────┘
-       │ Time expires or Enter
-       ▼
-┌─────────────────────┐
-│  Mini-Game Sequence │  ← 5 games, plays automatically in order
-│  1. Arrow Simon Says │  ← Arrow keys (20 seconds)
-│  2. Stop Sign React  │  ← Space bar hold/release (10 seconds)
-│  3. Robot Gaze Match │  ← Arrow keys (30 seconds)
-│  4. Shape Memory     │  ← Left/Right + Enter (10 seconds)
-│  5. Typing Challenge │  ← Keyboard
-└──────┬──────────────┘
-       │
-       ▼
-┌──────────────┐     ┌───────────┐
-│ Enter Name   │────►│ Rankings  │────► Title Screen
-└──────────────┘     └───────────┘
+Title ─► Crab (20 s) ─► Arrows (20 s) ─► Stop Sign (10 s) ─► Gaze (30 s)
+  ▲                                                              │
+  │                                                              ▼
+Rankings ◄─ Name entry ◄─ Result and grade ◄─ Typing ◄─ Shape Memory (10 s)
 ```
-
-### Controls
 
 | Screen | Key | Action |
 |---|---|---|
-| Title / Menus | `↑` `↓` | Navigate |
-| Title / Menus | `Enter` | Confirm |
-| Main Game | `A` `D` | Move left / right |
-| Main Game | `↑` | Jump |
-| Main Game | `↓` | Shoot |
-| Main Game | `Enter` | End round early |
-| Arrow game | `↑` `↓` `←` `→` | Match displayed direction |
+| Everywhere | `Esc` | Back to the title; on the title, quit |
+| Menus | `↑` `↓` `Enter` | Navigate, confirm |
+| Main game | `A` `D` | Move |
+| Main game | `↑` / `↓` | Jump / shoot |
+| Main game | `Enter` | End the round early |
+| Arrows, Gaze | Arrow keys | Match the direction |
 | Stop Sign | `Space` | Hold during GO, release during STOP |
-| Gaze game | `↑` `↓` `←` `→` | Match robot's gaze direction |
-| Shape Memory | `←` `→` | Cycle shapes (■ ▲ X ●) |
-| Shape Memory | `Enter` | Confirm selection |
-| Typing | Keyboard | Type displayed text |
-| Name entry | `Backspace` | Delete last character |
-| Name entry | `Enter` | Confirm |
+| Shape Memory | `←` `→` `Enter` | Choose a shape, confirm |
+| Typing | Keyboard | Type the displayed text |
 
-### Scoring
-
-| Event | Points |
-|---|---|
-| Enemy collision (main game) | +10 |
-| Correct arrow / gaze | +10 |
-| Wrong arrow / gaze | −10 |
-| Correct shape | +10 |
-| Shape time bonus | `remaining_seconds × 10` |
-
-| Grade | Threshold |
-|---|---|
-| S | ≥ 2,000 |
-| A | ≥ 1,500 |
-| B | ≥ 1,000 |
-| C | ≥ 500 |
-| D | < 500 |
+Rules, scoring and grades: [`docs/GAMEPLAY.md`](docs/GAMEPLAY.md).
 
 ---
 
 ## 🏗 Architecture
 
-### Scene State Machine
-
-The entire application is driven by a `GAMESCENE` enum. `main.cpp` runs a central loop that calls `Init`, `Update`, and `Draw` for the current scene. Transitions happen by calling `SetScene(GAMESCENE)` from within any system.
-
-```
-SCENE_TITLE ──► SCENE_GAME ──► SCENE_ARROWS ─┐
-     ▲                                         │ OtherGames() function
-     │    ┌── SCENE_STOPSIGN ◄─────────────────┤ pointer array dispatch
-     │    │── SCENE_GAZE                        │
-     │    │── SCENE_KIOKU                       │
-     │    │── SCENE_TYPING ◄───────────────────┘
-     │    │
-     │    ▼
-     │ SCENE_INPUT ──► SCENE_RANKINGS ──────────┘
-     │
-     └── SCENE_RESULT (Enter from SCENE_GAME)
-```
-
-Mini-game sequencing uses a **function pointer dispatch table** — not if/else chains:
+`App` runs the only loop in the program. Each frame it polls the input, updates the
+current `Scene`, lets it draw into a `Canvas`, and presents the canvas on the console:
 
 ```cpp
-using MiniGameFn = void(*)();
-static const MiniGameFn miniGames[] = { arrows, stopsign, robotGazeGame, kioku, typing };
-static int miniGameIndex = 0;
-// miniGames[miniGameIndex++]() — adding a game is two array entries
+class Scene {
+    virtual void update(float dt) = 0;
+    virtual void draw(Canvas& canvas) const = 0;
+};
 ```
 
-### ConsoleBuffer Rendering Pipeline
+Scenes are created anew on every visit, so no state is left over from the previous
+playthrough. Mini-games derive from `MiniGame`, which provides the countdown, timer,
+score and summary screen.
 
-Each frame follows a strict **prepare → write → flush** cycle:
-
-```
-ConsoleBuffer::Clear()          // fill CHAR_INFO[2000] with spaces
-      │
-      ▼
-WriteString / WriteCentered     // write characters + color into staging buffer
-DrawBorder / DrawAsciiArt       // composited layer by layer
-      │
-      ▼
-ConsoleBuffer::Render()         // WriteConsoleOutputA — ONE syscall, atomic
-```
-
-`CHAR_INFO` stores both the character byte and its 16-bit color attribute in a single struct. Writing the entire 80×25 region atomically means the screen is never in a partial-draw state — eliminating flicker without requiring double-buffered window handles.
-
-### Physics System
-
-The player runs a **four-state machine** with distinct input handling and collision probing per state:
-
-```
-IDLE ──[A/D pressed]──► WALK ──[no floor below]──► FALL
-  ▲                       │                          │
-  └──[velocity ≈ 0]───────┘     [↑ pressed]          │
-                                     │               │
-                          JUMP ◄─────┘               │
-                            └────[vy > 0]────────────┘
-                                                      │
-                                     WALK ◄───[floor hit]
-```
-
-Collision is probed *before* movement at offset points (foot check `py+1`, ceiling check `py-1`, leading edge `px±width`), so the player never clips through geometry.
+Details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ---
 
 ## 📁 Project Structure
 
 ```
-robots-have-rights-too/
-│
-├── README.md                        ← You are here
-├── LICENSE
-├── .gitignore
-│
-├── docs/
-│   ├── ARCHITECTURE.md              ← Deep-dive technical documentation
-│   ├── GAMEPLAY.md                  ← Extended gameplay and scoring guide
-│   └── screenshots/                 ← Add your screenshots/GIFs here
-│
-├── 20241217_CP11_02.sln             ← Visual Studio solution
-├── 20241217_CP11_02.vcxproj         ← MSBuild project file
-├── 20241217_CP11_02.vcxproj.filters ← Solution Explorer folder groupings
-│
-├── Library/                         ← Pre-compiled conioex input library
-│   ├── HEW_x64_Debug.lib
-│   └── HEW_x64_Release.lib
-│
-├── ── Core ──────────────────────────────────────────────────
-├── main.cpp / common.h              ← Game loop, scene enum, shared types
-├── title.cpp / .h                   ← Title screen with animated robot menu
-├── game.cpp / .h                    ← Main platformer (physics, enemies)
-├── result.cpp / .h                  ← Score display and grade calculation
-├── transitions.cpp / .h             ← Scene fade effects
-│
-├── ── Systems ───────────────────────────────────────────────
-├── Player.cpp / .h                  ← Walk/jump/fall/idle state machine
-├── enemy.cpp / .h                   ← Enemy spawn, fall, splash animation
-├── bullet.cpp / .h                  ← Projectile creation and update
-├── field.cpp / .h                   ← Ground collision geometry
-├── collision.cpp / .h               ← AABB collision detection functions
-├── key.cpp / .h                     ← Per-frame key trigger/press/release
-│
-├── ── Mini-games ────────────────────────────────────────────
-├── arrows.cpp / .h                  ← Arrow Simon Says (20s)
-├── stopsing.cpp / stopsign.h        ← Stop Sign reaction game (10s)
-├── gaze.cpp / .h                    ← Robot Gaze direction match (30s)
-├── kioku.cpp / .h                   ← Shape Memory game (10s)
-├── typing.cpp / .h                  ← Typing accuracy challenge
-│
-├── ── UI ────────────────────────────────────────────────────
-├── Input.cpp / .h                   ← Class code + nickname entry
-├── rankings.cpp / .h                ← Load, sort, and display rankings
-│
-├── ── Shared ────────────────────────────────────────────────
-├── console_buffer.cpp / .h          ← Shared Win32 CHAR_INFO renderer
-├── constants.h                      ← Screen size, colors, key codes
-├── conioex.h                        ← Input abstraction header
-│
-└── rankings.txt                     ← Player scores (tab-delimited, git-ignored)
+├── 20241217_CP11_02.sln / .vcxproj
+├── docs/                       architecture, gameplay guide, screenshots
+└── src/
+    ├── main.cpp                entry point, --scene option
+    ├── app                     main loop, scene switching, fades
+    ├── console, canvas, input  output, drawing, keyboard
+    ├── scene.h, scenes.h       scene interface and factories
+    ├── minigame                common flow of the mini-games
+    ├── art                     robots and block lettering
+    ├── title / crab / result / name_entry / rankings _scene.cpp
+    ├── arrows / stopsign / gaze / memory / typing _scene.cpp
+    └── rankings_store          rankings.txt reading and writing
 ```
 
 ---
 
 ## 💡 Technical Highlights
 
-Five engineering challenges worth discussing in an interview:
-
-### 1. Double-Buffered Console Rendering
-Eliminated screen flicker by maintaining a `CHAR_INFO[80×25]` staging buffer in memory. All draw calls write into the buffer; a single `WriteConsoleOutputA` flushes it atomically to the screen. Extracted from four copy-pasted implementations into one shared `ConsoleBuffer` namespace, removing ~300 lines of duplicated code.
-
-### 2. Game Loop Timing Bug
-Found and fixed a subtle per-frame score accumulation bug. `g_score += gamescore` ran inside `UpdateGame()` (called ~60×/second), multiplying a single hit's score by the remaining frame count — producing inflated scores like `101,344`. Fixed by moving the commit to `FinalizeGame()`, which runs exactly once on scene exit.
-
-### 3. Physics State Machine
-Implemented gravity, velocity, friction, and jump/fall from scratch in floating-point console coordinates. A four-state machine (Idle/Walk/Jump/Fall) probes collision one step ahead of movement, preventing geometry clipping. Friction uses per-frame multiplication with a `VELOCITY_STOP_THRESHOLD` snap to prevent infinite sub-pixel drift.
-
-### 4. Data-Driven Scene Dispatch
-Replaced seven brittle static boolean flags (one per mini-game) with a function pointer array and a single index counter. Adding a new mini-game now requires two array entries instead of a new if/else branch and cleanup block. Also fixed the bug this design caused: `executedInput = true` (should have been `executedRankings = true`) silently skipped the rankings screen on every replay.
-
-### 5. Serialization Format Design
-The original space-delimited rankings format (`RSR YFY 840`) silently breaks for nicknames with spaces. Switched to tab-delimited throughout — coordinating the write path (`Input.cpp`), the read path (`rankings.cpp`), and the existing data file — and added a 20-character input cap at the entry point.
-
-> See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for detailed explanations with code evidence.
+1. **One loop instead of nine.** The mini-games used to block in their own `Sleep` loops with separate buffers and input code. They are now ordinary scenes that only describe their rules.
+2. **State that cannot leak.** The round timer used to be a global that was never reset, so a second playthrough ended immediately. Scene objects now live exactly as long as the screen is shown.
+3. **Unicode in the Windows console.** Full-width characters occupy two linked cells; the canvas keeps the pairs intact under overlap, shake and clipping.
+4. **Real key states.** "Hold Space" cannot be implemented reliably with `_kbhit`, which sees only auto-repeat. Key-down and key-up events solve this and also ignore input meant for other windows.
 
 ---
 
 ## 🔄 Refactoring History
 
-This project was built in two phases:
-
-**Phase 1 — Original Implementation**
-Working prototype with all features functional: state machine, physics, five mini-games, file I/O.
-
-**Phase 2 — 7-Phase Improvement Plan**
-Systematic code review identified and resolved:
-- 3 crash/logic bugs (wrong variable, scene flag, file format)
-- ~300 lines of duplicated buffer boilerplate (extracted to `ConsoleBuffer`)
-- ~50 duplicate constant definitions (centralized in `constants.h`)
-- 7 static bool flags replaced with data-driven dispatch
-- Incomplete result screen (added grade calculation and score display)
-- Function name typo, per-frame score bug, `clock()` → `std::chrono` timing
-
-This second pass demonstrates the ability to read, critique, and systematically improve existing code — a core skill in professional software development.
+1. **Original (January–March 2025)** — working course prototype.
+2. **First clean-up** — shared constants and console buffer.
+3. **Rewrite on a common core** — scenes, canvas and event-based input; the closed course library is no longer needed to build.
 
 ---
 
