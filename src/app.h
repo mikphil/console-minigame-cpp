@@ -8,7 +8,7 @@
 // Runs the main loop and switches between scenes.
 class App {
 public:
-    explicit App(SceneId firstScene);
+    App(SceneId firstScene, bool fullscreen);
     void run();
 
 private:

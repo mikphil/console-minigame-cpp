@@ -111,7 +111,7 @@ x64\Debug\20241217_CP11_02.exe
 
 Or press `Ctrl+F5` in Visual Studio to run without the debugger (recommended — keeps the console window open).
 
-> The game uses an **80×25** console and resizes the classic console window itself. In Windows Terminal, make sure the window is at least that large.
+> The game starts **fullscreen**: the 80×25 picture is scaled up with the console font and centred. Press `F11` or `Alt+Enter` to switch to a window, or start it with `--windowed`. From Windows Terminal it opens its own classic console window, because Terminal does not let a program change the font.
 >
 > `--scene <name>` starts directly in one scene, e.g. `--scene gaze`.
 
@@ -168,7 +168,7 @@ Details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 ├── 20241217_CP11_02.sln / .vcxproj
 ├── docs/                       architecture, gameplay guide, screenshots
 └── src/
-    ├── main.cpp                entry point, --scene option
+    ├── main.cpp                entry point, command-line options
     ├── app                     main loop, scene switching, fades
     ├── console, canvas, input  output, drawing, keyboard
     ├── scene.h, scenes.h       scene interface and factories

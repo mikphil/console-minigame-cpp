@@ -92,6 +92,8 @@ Malformed lines are skipped.
 
 ## Development aid
 
+`--windowed` starts in a normal 80x25 window instead of fullscreen.
+
 `20241217_CP11_02.exe --scene gaze` starts directly in a scene. Names: `title`,
 `crab`, `arrows`, `stopsign`, `gaze`, `memory`, `typing`, `result`, `name`,
 `rankings`.

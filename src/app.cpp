@@ -36,7 +36,9 @@ SceneId sceneAfter(SceneId id) {
 
 }  // namespace
 
-App::App(SceneId firstScene) : console_(L"ROBOTS HAVE RIGHTS TOO!") { startScene(firstScene); }
+App::App(SceneId firstScene, bool fullscreen) : console_(L"ROBOTS HAVE RIGHTS TOO!", fullscreen) {
+    startScene(firstScene);
+}
 
 void App::startScene(SceneId id) {
     if (id == SceneId::Title) ctx_.totalScore = 0;
