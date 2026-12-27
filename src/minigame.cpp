@@ -1,11 +1,12 @@
 #include "minigame.h"
 
 #include <algorithm>
-#include <cmath>
 
 namespace {
 // Ignore Enter right after the round so that a late key press does not skip the summary.
 constexpr float SUMMARY_LOCK_SECONDS = 0.5f;
+constexpr float PROMPT_BLINK_SECONDS = 0.5f;
+constexpr int TUTORIAL_ROW = 7;
 }  // namespace
 
 void MiniGame::update(float dt) {
@@ -13,14 +14,12 @@ void MiniGame::update(float dt) {
     shakeTime_ = std::max(0.0f, shakeTime_ - dt);
 
     switch (phase_) {
-        case Phase::Intro: {
-            const bool countdownOver = rules_.countdown > 0.0f && phaseTime_ >= rules_.countdown;
-            if (countdownOver || ctx.input.pressed(VK_RETURN)) {
+        case Phase::Title:
+            if (ctx.input.pressed(VK_RETURN)) {
                 phase_ = Phase::Play;
                 phaseTime_ = 0.0f;
             }
             break;
-        }
         case Phase::Play:
             if (clockRunning()) elapsed_ += dt;
             if (rules_.duration > 0.0f) elapsed_ = std::min(elapsed_, rules_.duration);
@@ -40,30 +39,26 @@ void MiniGame::draw(Canvas& canvas) const {
         return;
     }
 
-    drawBackdrop(canvas);
-    if (phase_ == Phase::Intro) {
-        auto lines = introLines();
+    if (phase_ == Phase::Title) {
+        drawTitle(canvas, phaseTime_);
+        auto lines = tutorial();
+        const bool bright = static_cast<int>(phaseTime_ / PROMPT_BLINK_SECONDS) % 2 == 0;
         lines.push_back({L""});
-        if (rules_.countdown > 0.0f) {
-            const int seconds = static_cast<int>(std::ceil(rules_.countdown - phaseTime_));
-            lines.push_back({L"ゲーム開始まで: " + std::to_wstring(std::max(seconds, 1)), Color::Yellow});
-            lines.push_back({L"Enterキーですぐにスタート", Color::DarkGray});
-        } else {
-            lines.push_back({L"準備ができたら、Enterキーを押してスタート！", Color::Yellow});
-        }
-        drawLines(canvas, lines);
-    } else {
-        auto lines = summaryLines();
-        lines.push_back({L""});
-        lines.push_back({L"最終スコア: " + std::to_wstring(score_), Color::Yellow});
-        lines.push_back({L""});
-        lines.push_back({L"Enterキーで次へ"});
-        drawLines(canvas, lines);
+        lines.push_back({L"Enterキーを押してスタート！", bright ? Color::Yellow : Color::Orange});
+        drawLines(canvas, TUTORIAL_ROW, lines);
+        return;
     }
+
+    drawBackdrop(canvas);
+    auto lines = summaryLines();
+    lines.push_back({L""});
+    lines.push_back({L"最終スコア: " + std::to_wstring(score_), Color::Yellow});
+    lines.push_back({L""});
+    lines.push_back({L"Enterキーで次へ"});
+    drawLines(canvas, rules_.summaryRow, lines);
 }
 
-void MiniGame::drawLines(Canvas& canvas, const std::vector<Line>& lines) const {
-    int y = rules_.textRow;
+void MiniGame::drawLines(Canvas& canvas, int y, const std::vector<Line>& lines) {
     for (const auto& line : lines) canvas.centered(y++, line.text, line.color);
 }
 

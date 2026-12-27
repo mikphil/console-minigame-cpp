@@ -1,4 +1,7 @@
 // Mini-game 2: hold Space while the sign says GO, let go when it says STOP.
+#include <algorithm>
+#include <cmath>
+
 #include "art.h"
 #include "minigame.h"
 #include "scenes.h"
@@ -13,12 +16,48 @@ constexpr float MIN_SIGNAL_SECONDS = 1.5f;
 constexpr float MAX_SIGNAL_SECONDS = 2.5f;
 constexpr float POINTS_PER_SECOND = 10.0f;
 
+const Sprite ROBOT_CAR = {
+    L"         _",
+    L"        [ ]",
+    L"       (* *)",
+    L"     ___|>|__",
+    L"    |  (===) |_____",
+    L"  []|  ROBO-1      |)",
+    L"    |_(O)______(O)_|",
+};
+
 class StopSignScene : public MiniGame {
 public:
-    explicit StopSignScene(GameContext& context) : MiniGame(context, {ROUND_SECONDS, 5.0f, 8}) {}
+    explicit StopSignScene(GameContext& context) : MiniGame(context, {ROUND_SECONDS, 8}) {}
 
 protected:
-    std::vector<Line> introLines() const override {
+    // A robot car drives in on GO, waits at the STOP sign and drives on.
+    void drawTitle(Canvas& canvas, float time) const override {
+        constexpr float ARRIVE = 2.0f, LEAVE = 4.0f, CYCLE = 7.0f;
+        constexpr float START_X = -22.0f, WAIT_X = 30.0f, SPEED = (WAIT_X - START_X) / ARRIVE;
+        constexpr int ROAD_ROW = SCREEN_HEIGHT - 1;
+        constexpr int GUARD_X = 54;
+
+        const float moment = std::fmod(time, CYCLE);
+        const bool go = moment < ARRIVE || moment >= LEAVE;
+        const float driven = std::min(moment, ARRIVE) + std::max(0.0f, moment - LEAVE);
+        const Color signal = go ? Color::Green : Color::Red;
+
+        drawBlockText(canvas, 1, L"GO OR STOP", signal);
+        for (int x = 0; x < SCREEN_WIDTH; x++) canvas.put(x, ROAD_ROW, L'=', Color::DarkGray);
+        canvas.sprite(static_cast<int>(START_X + driven * SPEED), ROAD_ROW - 7, ROBOT_CAR, Color::Cyan);
+
+        // Blank the area behind the guard so that the car passes behind the robot.
+        const Sprite guard = rightRobotWithSign(go ? L"      |     GO     |" : L"      |    STOP    |",
+                                                L"      |  (ROBOTS)  |");
+        const int top = ROAD_ROW - static_cast<int>(guard.size());
+        for (int y = top; y < ROAD_ROW; y++) canvas.text(GUARD_X + 6, y, L"              ", Color::Black);
+        canvas.sprite(GUARD_X, top, guard, signal);
+
+        drawSpaceKey(canvas, 14, go);
+    }
+
+    std::vector<Line> tutorial() const override {
         return {{L"スペースキーを上手に使おう！", Color::White},
                 {L"GO  : スペースキーを押し続ける", Color::Green},
                 {L"STOP: スペースキーを離す", Color::Red}};
@@ -54,12 +93,15 @@ protected:
         canvas.box(24, 6, 32, 9, color);
         drawBlockText(canvas, 8, go_ ? L"GO" : L"STOP", color);
         for (int y = 15; y < 21; y++) canvas.centered(y, L"||", Color::DarkGray);
-        const bool held = ctx.input.held(VK_SPACE);
-        canvas.centered(22, held ? L"[######## SPACE ########]" : L"[         SPACE         ]",
-                        held ? Color::Yellow : Color::DarkGray);
+        drawSpaceKey(canvas, 22, ctx.input.held(VK_SPACE));
     }
 
 private:
+    static void drawSpaceKey(Canvas& canvas, int y, bool held) {
+        canvas.centered(y, held ? L"[######## SPACE ########]" : L"[         SPACE         ]",
+                        held ? Color::Yellow : Color::DarkGray);
+    }
+
     bool go_ = false;
     bool failed_ = false;
     float signalLeft_ = 1.0f;

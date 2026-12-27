@@ -16,5 +16,10 @@ extern const RobotPoses PROTEST_ROBOT_LEFT;
 extern const RobotPoses PROTEST_ROBOT_MIDDLE;
 extern const RobotPoses PROTEST_ROBOT_RIGHT;
 
+// A robot holding a two-line sign. Lines must match the sprite's sign frame:
+// left " |            |", right "      |            |".
+Sprite leftRobotWithSign(std::wstring_view line1, std::wstring_view line2);
+Sprite rightRobotWithSign(std::wstring_view line1, std::wstring_view line2);
+
 // Draws the pose for the given moment so that the robot's feet stay on bottomRow.
 void drawProtester(Canvas& canvas, int x, int bottomRow, const RobotPoses& poses, float time, Color color);

@@ -9,7 +9,7 @@ main.cpp ──► App ──┬── Console   the real console window (setup,
                    └── Scene     the current screen
                          ├── TitleScene, CrabScene, ResultScene,
                          │   NameEntryScene, RankingsScene
-                         └── MiniGame (intro → play → summary)
+                         └── MiniGame (title → play → summary)
                                └── ArrowsScene, StopSignScene, GazeScene,
                                    MemoryScene, TypingScene
 ```
@@ -42,7 +42,7 @@ value to `SceneId` at the position where it should be played, and a line to
 
 ## Mini-games (`minigame.h`)
 
-`MiniGame` owns the flow common to all five games: the countdown (or waiting for
+`MiniGame` owns the flow common to all six games: the title screen (waiting for
 Enter), the round timer, screen shake, the score, and the summary screen. A
 derived class supplies `play(dt)`, `drawPlay(canvas)` and the texts.
 

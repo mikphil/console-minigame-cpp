@@ -78,6 +78,34 @@ const std::array<Sprite, 4> DANCER = {
     },
 };
 
+// The two frames differ in the arms and the pumping loudspeakers.
+const std::array<Sprite, 2> DJ = {
+    Sprite{
+        L"             _",
+        L"            [ ]",
+        L"          d(* *)b",
+        L"            |>|",
+        L"       (]==(===)==[)",
+        L"___________________________",
+        L"|  .---.   o o o   .---.  |",
+        L"| ( (O) )  = = =  ( (O) ) |",
+        L"|  '---'  [_____]  '---'  |",
+        L"|_________________________|",
+    },
+    Sprite{
+        L"             _",
+        L"            [ ]   [)",
+        L"          d(* *)b //",
+        L"            |>|  //",
+        L"       (]==(===)=/",
+        L"___________________________",
+        L"|  .---.   o o o   .---.  |",
+        L"| (( O ))  = = =  (( O )) |",
+        L"|  '---'  [_____]  '---'  |",
+        L"|_________________________|",
+    },
+};
+
 struct Arrow {
     Direction direction;
     bool red;
@@ -86,10 +114,25 @@ struct Arrow {
 
 class ArrowsScene : public MiniGame {
 public:
-    explicit ArrowsScene(GameContext& context) : MiniGame(context, {20.0f, 7.0f, 8}) { newSequence(); }
+    explicit ArrowsScene(GameContext& context) : MiniGame(context, {20.0f, 8}) { newSequence(); }
 
 protected:
-    std::vector<Line> introLines() const override {
+    void drawTitle(Canvas& canvas, float time) const override {
+        constexpr float BEAT_SECONDS = 0.4f;
+        const size_t beat = static_cast<size_t>(time / BEAT_SECONDS);
+
+        drawBackdrop(canvas);
+        drawDancers(canvas, beat);
+        canvas.sprite(26, 15, DJ[beat % DJ.size()], Color::Green);
+
+        const std::array<std::wstring_view, DIRECTION_COUNT> steps = {L"<<<", L"vvv", L"^^^", L">>>"};
+        for (size_t i = 0; i < steps.size(); i++) {
+            canvas.text(27 + static_cast<int>(i) * 7, 13, steps[i],
+                        i == beat % steps.size() ? Color::Yellow : Color::DarkGray);
+        }
+    }
+
+    std::vector<Line> tutorial() const override {
         return {{L"矢印キーでロボットと一緒にダンス！", Color::White},
                 {L"左から順番に押して、赤い矢印は飛ばそう！", Color::Red}};
     }
@@ -138,10 +181,7 @@ protected:
             x += ARROW_SPACING;
         }
 
-        // The second robot dances half a cycle out of phase.
-        const size_t frame = static_cast<size_t>(elapsed() / DANCE_FRAME_SECONDS);
-        canvas.sprite(1, 14, DANCER[frame % DANCER.size()], Color::Yellow);
-        canvas.sprite(62, 14, DANCER[(frame + 2) % DANCER.size()], Color::Cyan);
+        drawDancers(canvas, static_cast<size_t>(elapsed() / DANCE_FRAME_SECONDS));
 
         canvas.centered(18, L"Score: " + std::to_wstring(score()), Color::Yellow);
         canvas.progressBar(20, remaining() / 20.0f, Color::Green);
@@ -149,6 +189,12 @@ protected:
     }
 
 private:
+    // The second robot dances half a cycle out of phase.
+    static void drawDancers(Canvas& canvas, size_t frame) {
+        canvas.sprite(1, 14, DANCER[frame % DANCER.size()], Color::Yellow);
+        canvas.sprite(62, 14, DANCER[(frame + 2) % DANCER.size()], Color::Cyan);
+    }
+
     std::vector<Arrow>::iterator nextArrow() {
         return std::find_if(sequence_.begin(), sequence_.end(), [](const Arrow& a) { return !a.red && !a.done; });
     }

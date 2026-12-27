@@ -155,7 +155,7 @@ class Scene {
 ```
 
 Scenes are created anew on every visit, so no state is left over from the previous
-playthrough. Mini-games derive from `MiniGame`, which provides the countdown, timer,
+playthrough. Mini-games derive from `MiniGame`, which provides the title screen, timer,
 score and summary screen.
 
 Details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).

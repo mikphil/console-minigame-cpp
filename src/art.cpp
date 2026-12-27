@@ -6,11 +6,13 @@ namespace {
 
 const std::map<wchar_t, Sprite> GLYPHS = {
     {L'A', {L"####", L"#  #", L"####", L"#  #", L"#  #"}},
+    {L'B', {L"### ", L"#  #", L"### ", L"#  #", L"####"}},
     {L'C', {L"####", L"#   ", L"#   ", L"#   ", L"####"}},
     {L'D', {L"### ", L"#  #", L"#  #", L"#  #", L"### "}},
     {L'E', {L"####", L"#   ", L"####", L"#   ", L"####"}},
     {L'G', {L"####", L"#   ", L"# ##", L"#  #", L"####"}},
     {L'H', {L"#  #", L"#  #", L"####", L"#  #", L"#  #"}},
+    {L'I', {L"###", L" # ", L" # ", L" # ", L"###"}},
     {L'L', {L"#   ", L"#   ", L"#   ", L"#   ", L"####"}},
     {L'M', {L"#   #", L"## ##", L"# # #", L"#   #", L"#   #"}},
     {L'N', {L"#  #", L"## #", L"# ##", L"#  #", L"#  #"}},
@@ -65,7 +67,9 @@ const Sprite RIGHT_ARMS_HALF = {
     L"      ((((=====))))",
 };
 
-Sprite leftWithSign(std::wstring_view line1, std::wstring_view line2) {
+}  // namespace
+
+Sprite leftRobotWithSign(std::wstring_view line1, std::wstring_view line2) {
     return {
         L" ______________",
         line1,
@@ -82,7 +86,7 @@ Sprite leftWithSign(std::wstring_view line1, std::wstring_view line2) {
     };
 }
 
-Sprite rightWithSign(std::wstring_view line1, std::wstring_view line2) {
+Sprite rightRobotWithSign(std::wstring_view line1, std::wstring_view line2) {
     return {
         L"      ______________",
         line1,
@@ -99,16 +103,14 @@ Sprite rightWithSign(std::wstring_view line1, std::wstring_view line2) {
     };
 }
 
-}  // namespace
-
 const RobotPoses TITLE_ROBOT_LEFT = {
-    LEFT_ARMS_DOWN, LEFT_ARMS_HALF, leftWithSign(L" |バグじゃない|", L" | 個性だ！   |")};
+    LEFT_ARMS_DOWN, LEFT_ARMS_HALF, leftRobotWithSign(L" |バグじゃない|", L" | 個性だ！   |")};
 const RobotPoses TITLE_ROBOT_RIGHT = {
-    RIGHT_ARMS_DOWN, RIGHT_ARMS_HALF, rightWithSign(L"      |オイルよりも|", L"      |自由をくれ！|")};
+    RIGHT_ARMS_DOWN, RIGHT_ARMS_HALF, rightRobotWithSign(L"      |オイルよりも|", L"      |自由をくれ！|")};
 const RobotPoses PROTEST_ROBOT_LEFT = {
-    LEFT_ARMS_DOWN, LEFT_ARMS_HALF, leftWithSign(L" |  ROBOTS    |", L" |HAVE RIGHTS!|")};
+    LEFT_ARMS_DOWN, LEFT_ARMS_HALF, leftRobotWithSign(L" |  ROBOTS    |", L" |HAVE RIGHTS!|")};
 const RobotPoses PROTEST_ROBOT_RIGHT = {
-    RIGHT_ARMS_DOWN, RIGHT_ARMS_HALF, rightWithSign(L"      |    WE      |", L"      |HAVE RIGHTS!|")};
+    RIGHT_ARMS_DOWN, RIGHT_ARMS_HALF, rightRobotWithSign(L"      |    WE      |", L"      |HAVE RIGHTS!|")};
 const RobotPoses PROTEST_ROBOT_MIDDLE = {
     Sprite{
         L"            __",

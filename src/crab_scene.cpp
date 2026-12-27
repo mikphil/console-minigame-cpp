@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "art.h"
 #include "minigame.h"
 #include "scenes.h"
 
@@ -60,6 +61,20 @@ const std::vector<Sprite> SPLASH = {
     {L"  *     *"},
 };
 
+const Sprite UMBRELLA_ROBOT = {
+    L"         __|__",
+    L"     ___(_____)___",
+    L"    (_____________)",
+    L"           |",
+    L"           |   _",
+    L"           |  [ ]",
+    L"           | (* *)",
+    L"           |  |>|",
+    L"          (]=(===)==",
+    L"             |o=o|",
+    L"         ((((=====))))",
+};
+
 struct Drop {
     float x, y;
     bool splashing = false;
@@ -73,11 +88,45 @@ struct Bullet {
     bool used = false;
 };
 
-class CrabScene : public Scene {
+class CrabScene : public MiniGame {
 public:
-    using Scene::Scene;
+    explicit CrabScene(GameContext& context) : MiniGame(context, {ROUND_SECONDS, 9}) {}
 
-    void update(float dt) override {
+protected:
+    // The crab catches the rain so that the robots do not rust.
+    void drawTitle(Canvas& canvas, float time) const override {
+        constexpr int RAIN_LEFT = 25, RAIN_TOP = 16, RAIN_ROWS = 7;
+        drawBlockText(canvas, 1, L"CRAB RAIN", Color::Red);
+        drawGround(canvas);
+
+        canvas.sprite(28, 12, CLOUDS, Color::White);
+        canvas.sprite(42, 12, CLOUDS, Color::White);
+        for (int i = 0; i < 8; i++) {
+            const int fallen = static_cast<int>(time * 10.0f) + i * 3;
+            canvas.put(RAIN_LEFT + 3 + i * 4, RAIN_TOP + fallen % RAIN_ROWS, L'|', Color::Cyan);
+        }
+
+        canvas.sprite(0, GROUND_ROW - static_cast<int>(UMBRELLA_ROBOT.size()), UMBRELLA_ROBOT, Color::Green);
+        const bool ripple = static_cast<int>(time * 2.0f) % 2 == 0;
+        const Sprite bucket = leftRobotWithSign(ripple ? L" |~ ~~ ~~ ~~ ~|" : L" | ~~ ~~ ~~ ~ |",
+                                                L" |   WATER    |");
+        canvas.sprite(63, GROUND_ROW - static_cast<int>(bucket.size()), bucket, Color::Cyan);
+
+        const int x = 31 + static_cast<int>(std::lround(6.0f * std::sin(time * 1.5f)));
+        canvas.sprite(x, GROUND_ROW - CRAB_HEIGHT, x % 4 < 2 ? CRAB_WALKING : CRAB_STANDING, Color::Red);
+    }
+
+    std::vector<Line> tutorial() const override {
+        return {{L"水滴をキャッチして、ロボットをサビから守ろう！"},
+                {L"A/D: 移動   UP: ジャンプ   DOWN: 発射", Color::Green}};
+    }
+
+    void drawBackdrop(Canvas& canvas) const override {
+        for (int x = 0; x < SCREEN_WIDTH; x += spriteWidth(CLOUDS)) canvas.sprite(x, 1, CLOUDS, Color::White);
+        drawGround(canvas);
+    }
+
+    void play(float dt) override {
         const Input& input = ctx.input;
         if (input.pressed(VK_UP) && onGround()) {
             velocityY_ = -JUMP_SPEED;
@@ -88,17 +137,11 @@ public:
 
         for (pendingTime_ += dt; pendingTime_ >= STEP; pendingTime_ -= STEP) step();
 
-        timeLeft_ -= dt;
-        if (timeLeft_ <= 0.0f || input.pressed(VK_RETURN)) {
-            timeLeft_ = std::max(0.0f, timeLeft_);
-            ctx.totalScore += score_;
-            finish();
-        }
+        if (input.pressed(VK_RETURN)) endRound();
     }
 
-    void draw(Canvas& canvas) const override {
-        for (int x = 0; x < SCREEN_WIDTH; x += spriteWidth(CLOUDS)) canvas.sprite(x, 1, CLOUDS, Color::White);
-        for (int x = 0; x < SCREEN_WIDTH; x++) canvas.put(x, GROUND_ROW, L'=', Color::DarkGray);
+    void drawPlay(Canvas& canvas) const override {
+        drawBackdrop(canvas);
 
         for (const Bullet& bullet : bullets_) {
             canvas.put(static_cast<int>(bullet.x), static_cast<int>(bullet.y), L'*', Color::Green);
@@ -115,11 +158,15 @@ public:
                       Color::Red);
 
         canvas.text(2, 0, L"A/D: Move  UP: Jump  DOWN: Shoot", Color::DarkGray);
-        canvas.text(48, 0, L"Score: " + std::to_wstring(score_), Color::Yellow);
-        canvas.text(70, 0, L"Time: " + std::to_wstring(static_cast<int>(std::ceil(timeLeft_))), Color::White);
+        canvas.text(48, 0, L"Score: " + std::to_wstring(score()), Color::Yellow);
+        canvas.text(70, 0, L"Time: " + std::to_wstring(static_cast<int>(std::ceil(remaining()))), Color::White);
     }
 
 private:
+    static void drawGround(Canvas& canvas) {
+        for (int x = 0; x < SCREEN_WIDTH; x++) canvas.put(x, GROUND_ROW, L'=', Color::DarkGray);
+    }
+
     bool onGround() const { return y_ >= CRAB_FLOOR; }
 
     void step() {
@@ -175,7 +222,7 @@ private:
         drop.y += DROP_SPEED * STEP;
         const bool caught = drop.x >= x_ - 1.0f && drop.x <= x_ + CRAB_WIDTH && drop.y >= y_ - 1.0f &&
                             drop.y <= y_ + CRAB_HEIGHT;
-        if (caught) score_ += SCORE_CORRECT;
+        if (caught) addScore(SCORE_CORRECT);
         if (caught || drop.y >= GROUND_ROW - 2) drop.splashing = true;
     }
 
@@ -186,7 +233,7 @@ private:
             if (std::fabs(drop.x - bullet.x) > 1.0f || std::fabs(drop.y - bullet.y) > 1.0f) continue;
             drop.splashing = true;
             bullet.used = true;
-            score_ += SCORE_CORRECT;
+            addScore(SCORE_CORRECT);
             return;
         }
     }
@@ -199,8 +246,6 @@ private:
     std::vector<Bullet> bullets_;
     float spawnTimer_ = 0.1f;
     float pendingTime_ = 0.0f;
-    float timeLeft_ = ROUND_SECONDS;
-    int score_ = 0;
 };
 
 }  // namespace

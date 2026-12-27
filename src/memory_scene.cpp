@@ -1,4 +1,5 @@
 // Mini-game 4: memorise a sequence of shapes and enter it again.
+#include <algorithm>
 #include <array>
 
 #include "art.h"
@@ -30,12 +31,40 @@ constexpr int SHAPE_COUNT = 4;
 
 class MemoryScene : public MiniGame {
 public:
-    explicit MemoryScene(GameContext& context) : MiniGame(context, {INPUT_SECONDS, 3.0f, 9}) {
+    explicit MemoryScene(GameContext& context) : MiniGame(context, {INPUT_SECONDS, 9}) {
         for (int& shape : sequence_) shape = context.randomInt(0, SHAPE_COUNT - 1);
     }
 
 protected:
-    std::vector<Line> introLines() const override { return {{L"図形の順番を覚えてください！"}}; }
+    // One robot recalls the shapes one by one, the other has forgotten them.
+    void drawTitle(Canvas& canvas, float time) const override {
+        constexpr float STEP_SECONDS = 0.6f;
+        constexpr int THOUGHTS = 3;
+        constexpr int ROBOT_ROW = SCREEN_HEIGHT - 8;
+        const int step = static_cast<int>(time / STEP_SECONDS);
+        const size_t pose = static_cast<size_t>(step / 2 % 2);
+
+        drawBackdrop(canvas);
+        canvas.sprite(3, ROBOT_ROW, TITLE_ROBOT_LEFT[pose], Color::Cyan);
+        canvas.sprite(56, ROBOT_ROW, TITLE_ROBOT_RIGHT[pose], Color::Orange);
+        canvas.text(66, ROBOT_ROW - 2, step % 2 == 0 ? L"? ? ?" : L" ? ? ", Color::Yellow);
+
+        canvas.text(18, ROBOT_ROW - 1, L"o", Color::White);
+        canvas.text(21, ROBOT_ROW - 2, L"O", Color::White);
+        canvas.box(24, 13, 27, 5, Color::White);
+        const int round = step / (THOUGHTS + 2);
+        const int visible = std::min(step % (THOUGHTS + 2), THOUGHTS);
+        for (int i = 0; i < visible; i++) {
+            const Shape& shape = SHAPES[(round + i * (round % 2 + 1)) % SHAPE_COUNT];
+            canvas.sprite(27 + i * 8, 14, shape.art, shape.color);
+        }
+        for (int i = 0; i < SHAPE_COUNT; i++) canvas.sprite(24 + i * 8, 21, SHAPES[i].art, SHAPES[i].color);
+    }
+
+    std::vector<Line> tutorial() const override {
+        return {{L"図形の順番を覚えてください！"},
+                {L"左右の矢印キーで選択、Enterキーで決定", Color::Green}};
+    }
 
     std::vector<Line> summaryLines() const override {
         if (solved()) {

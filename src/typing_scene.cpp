@@ -26,14 +26,17 @@ constexpr int TEXT_Y = 3;
 
 class TypingScene : public MiniGame {
 public:
-    explicit TypingScene(GameContext& context) : MiniGame(context, {0.0f, 0.0f, 1}) {}
+    explicit TypingScene(GameContext& context) : MiniGame(context, {0.0f, 1}) {}
 
 protected:
-    std::vector<Line> introLines() const override {
-        return {{L"================= タイピングゲーム =================", Color::Cyan},
-                {L""},
-                {L"ロボットは自分たちの権利のために戦っている！"},
-                {L"応援しよう！できるだけ速くテキストを入力してください！"}};
+    void drawTitle(Canvas& canvas, float time) const override {
+        drawBlockText(canvas, 1, L"ROBOT RIGHTS", Color::Red);
+        drawRobots(canvas, time);
+    }
+
+    // One line only: the raised sign of the middle robot starts right below the prompt.
+    std::vector<Line> tutorial() const override {
+        return {{L"タイピングゲーム：テキストを速く入力して、ロボットの権利を応援しよう！"}};
     }
 
     std::vector<Line> summaryLines() const override {

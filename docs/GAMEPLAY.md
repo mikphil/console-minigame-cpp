@@ -7,7 +7,8 @@ Title ─ Start ─► Crab ─► Arrows ─► Stop Sign ─► Gaze ─► Sh
 ```
 
 `Esc` returns to the title screen (the run is abandoned); on the title screen it
-quits. `Enter` skips a countdown.
+quits. Every game opens with its own animated title screen that also explains
+the controls; `Enter` starts the round.
 
 ## Main game — Crab vs. Water Drops (20 seconds)
 
