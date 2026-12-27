@@ -25,18 +25,25 @@
 
 ## 📸 Demo
 
-> **To add your own screenshots/GIF:** Run the game, capture with Xbox Game Bar (`Win+G`) or ShareX, and replace the placeholders below.  
-> See [`docs/screenshots/`](docs/screenshots/) for naming conventions and sizing guide.
+<div align="center">
 
-| Title Screen | Main Game | Mini-Game: Shape Memory |
+![Gameplay demo](docs/screenshots/demo.gif)
+
+**[⬇ Download the game](https://github.com/mikphil/console-minigame-cpp/releases/latest)** — a single `.exe`, nothing to install
+
+</div>
+
+| Title screen | Crab Rain — title | Crab Rain |
 |:---:|:---:|:---:|
-| ![title](docs/screenshots/title.png) | ![game](docs/screenshots/game.png) | ![kioku](docs/screenshots/kioku.png) |
+| ![Title screen](docs/screenshots/title.png) | ![Crab Rain title screen](docs/screenshots/crab-title.png) | ![Crab Rain](docs/screenshots/crab.png) |
 
-| Mini-Game: Typing | Rankings |
-|:---:|:---:|
-| ![typing](docs/screenshots/typing.png) | ![rankings](docs/screenshots/rankings.png) |
+| Let's Dance | Go or Stop — title | Robot Eyes |
+|:---:|:---:|:---:|
+| ![Let's Dance](docs/screenshots/arrows.png) | ![Go or Stop title screen](docs/screenshots/stopsign.png) | ![Robot Eyes](docs/screenshots/gaze.png) |
 
-> **Tip for portfolio:** Record a 15–30 second GIF of a full run and embed it at the top of this section. Tools: [ScreenToGif](https://www.screentogif.com/) (free, Windows).
+| Shape Memory | Robot Rights (typing) | Rankings |
+|:---:|:---:|:---:|
+| ![Shape Memory](docs/screenshots/memory.png) | ![Typing game](docs/screenshots/typing.png) | ![Rankings](docs/screenshots/rankings.png) |
 
 ---
 
@@ -71,11 +78,15 @@ No game engines, graphics libraries, or package managers.
 - **Correct Japanese text on any system locale** — Unicode output with full-width character handling
 - **Non-blocking scenes** — every screen is animated and responsive, and `Esc` always works
 - **Five mini-games** — Arrows, Stop Sign, Robot Gaze, Shape Memory, Typing
-- **Grades and rankings** — S / A / B / C / D for the whole run, scores saved to `rankings.txt`
+- **Animated title screens** — every game introduces itself with ASCII robots and a short tutorial
+- **Fullscreen** — the console font is scaled so that the picture fills the screen
+- **Grades and rankings** — S / A / B / C / D for the whole run, scores saved to `rankings.txt` next to the game
 
 ---
 
 ## 🚀 Getting Started
+
+To just play, download `RobotsHaveRights.exe` from [Releases](https://github.com/mikphil/console-minigame-cpp/releases/latest) and run it. The file is not code-signed, so Windows may show a SmartScreen warning. To build it yourself:
 
 ### Prerequisites
 
@@ -89,24 +100,24 @@ No game engines, graphics libraries, or package managers.
 ### Build
 
 ```bat
-git clone https://github.com/<your-username>/robots-have-rights-too.git
-cd robots-have-rights-too
+git clone https://github.com/mikphil/console-minigame-cpp.git
+cd console-minigame-cpp
 ```
 
 **Option A — Visual Studio GUI**
-1. Open `20241217_CP11_02.sln` in Visual Studio 2022
-2. Set configuration to **Debug x64** or **Release x64**
+1. Open `RobotsHaveRights.sln` in Visual Studio 2022
+2. Set configuration to **Release x64**
 3. Press `Ctrl+Shift+B` to build
 
 **Option B — Developer Command Prompt**
 ```bat
-msbuild 20241217_CP11_02.vcxproj /p:Configuration=Debug /p:Platform=x64
+msbuild RobotsHaveRights.vcxproj /p:Configuration=Release /p:Platform=x64
 ```
 
 ### Run
 
 ```bat
-x64\Debug\20241217_CP11_02.exe
+x64\Release\RobotsHaveRights.exe
 ```
 
 Or press `Ctrl+F5` in Visual Studio to run without the debugger (recommended — keeps the console window open).
@@ -165,7 +176,7 @@ Details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 ## 📁 Project Structure
 
 ```
-├── 20241217_CP11_02.sln / .vcxproj
+├── RobotsHaveRights.sln / .vcxproj
 ├── docs/                       architecture, gameplay guide, screenshots
 └── src/
     ├── main.cpp                entry point, command-line options

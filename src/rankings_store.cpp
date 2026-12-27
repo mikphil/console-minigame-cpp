@@ -1,14 +1,21 @@
 #include "rankings_store.h"
 
 #include <algorithm>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <windows.h>
 
 namespace {
 
-constexpr char FILE_NAME[] = "rankings.txt";
 constexpr UINT CODE_PAGE_SHIFT_JIS = 932;
+
+std::filesystem::path rankingsPath() {
+    wchar_t executable[MAX_PATH];
+    const DWORD length = GetModuleFileNameW(nullptr, executable, MAX_PATH);
+    if (length == 0 || length == MAX_PATH) return L"rankings.txt";
+    return std::filesystem::path(executable).replace_filename(L"rankings.txt");
+}
 
 std::wstring decode(const std::string& bytes, UINT codePage, DWORD flags) {
     const int size = static_cast<int>(bytes.size());
@@ -36,7 +43,7 @@ std::string toUtf8(const std::wstring& text) {
 
 std::vector<PlayerRecord> loadRankings() {
     std::vector<PlayerRecord> records;
-    std::ifstream file(FILE_NAME);
+    std::ifstream file(rankingsPath());
     std::string line;
     while (std::getline(file, line)) {
         std::istringstream fields(line);
@@ -52,7 +59,7 @@ std::vector<PlayerRecord> loadRankings() {
 }
 
 bool appendRanking(const PlayerRecord& record) {
-    std::ofstream file(FILE_NAME, std::ios::app);
+    std::ofstream file(rankingsPath(), std::ios::app);
     file << toUtf8(record.classCode) << '\t' << toUtf8(record.nickname) << '\t' << record.score << '\n';
     file.close();
     return !file.fail();

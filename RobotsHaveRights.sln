@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.10.35122.118
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "20241217_CP11_02", "20241217_CP11_02.vcxproj", "{F366A64B-5E54-4307-86BA-F226E3E9CC34}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "RobotsHaveRights", "RobotsHaveRights.vcxproj", "{F366A64B-5E54-4307-86BA-F226E3E9CC34}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

@@ -72,9 +72,8 @@ protected:
         signalLeft_ -= dt;
         if (signalLeft_ <= 0.0f) {
             signalLeft_ = ctx.randomFloat(MIN_SIGNAL_SECONDS, MAX_SIGNAL_SECONDS);
-            const bool next = ctx.randomInt(0, 1) == 1;
-            if (next != go_) wrongTime_ = 0.0f;
-            go_ = next;
+            wrongTime_ = 0.0f;
+            go_ = !go_;
         }
 
         const bool correct = ctx.input.held(VK_SPACE) == go_;

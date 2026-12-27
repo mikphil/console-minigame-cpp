@@ -85,7 +85,7 @@ crab is clamped to the screen edges and the ground.
 
 ## Rankings (`rankings_store.h`)
 
-`rankings.txt` lives in the working directory: UTF-8, one record per line,
+`rankings.txt` lives next to the executable: UTF-8, one record per line,
 `class<TAB>name<TAB>score`. Control characters, including tabs, cannot be typed
 into a name. Records saved by older versions in Shift-JIS are still readable.
 Malformed lines are skipped.
@@ -94,6 +94,6 @@ Malformed lines are skipped.
 
 `--windowed` starts in a normal 80x25 window instead of fullscreen.
 
-`20241217_CP11_02.exe --scene gaze` starts directly in a scene. Names: `title`,
+`RobotsHaveRights.exe --scene gaze` starts directly in a scene. Names: `title`,
 `crab`, `arrows`, `stopsign`, `gaze`, `memory`, `typing`, `result`, `name`,
 `rankings`.

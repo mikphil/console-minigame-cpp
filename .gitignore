@@ -58,7 +58,7 @@ rankings.txt
 
 ## MSBuild intermediate output subfolder (mirrors Debug/ and x64/ but nested)
 20241217_CP11_02/
-
+RobotsHaveRights/
 
 ## Windows thumbnail cache
 Thumbs.db
