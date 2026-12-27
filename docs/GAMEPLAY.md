@@ -28,7 +28,7 @@ ones. Correct arrow: +10. Wrong arrow: −10 and a new sequence.
 ## 2. Stop Sign (10 seconds)
 
 Hold `Space` while the sign says **GO** and release it on **STOP**. You have
-0.5 s to react to GO and 0.35 s to react to STOP; being late ends the round.
+1 s to react to GO and 0.8 s to react to STOP; being late ends the round.
 10 points per second survived, 100 for the whole round.
 
 ## 3. Robot Gaze (30 seconds)

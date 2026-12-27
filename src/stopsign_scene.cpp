@@ -6,8 +6,11 @@
 namespace {
 
 constexpr float ROUND_SECONDS = 10.0f;
-constexpr float GO_REACTION_SECONDS = 0.5f;
-constexpr float STOP_REACTION_SECONDS = 0.35f;
+constexpr float GO_REACTION_SECONDS = 1.0f;
+constexpr float STOP_REACTION_SECONDS = 0.8f;
+// Longer than any reaction time, so a sign never changes before it can be obeyed.
+constexpr float MIN_SIGNAL_SECONDS = 1.5f;
+constexpr float MAX_SIGNAL_SECONDS = 2.5f;
 constexpr float POINTS_PER_SECOND = 10.0f;
 
 class StopSignScene : public MiniGame {
@@ -29,7 +32,7 @@ protected:
     void play(float dt) override {
         signalLeft_ -= dt;
         if (signalLeft_ <= 0.0f) {
-            signalLeft_ = ctx.randomFloat(0.8f, 1.5f);
+            signalLeft_ = ctx.randomFloat(MIN_SIGNAL_SECONDS, MAX_SIGNAL_SECONDS);
             const bool next = ctx.randomInt(0, 1) == 1;
             if (next != go_) wrongTime_ = 0.0f;
             go_ = next;
